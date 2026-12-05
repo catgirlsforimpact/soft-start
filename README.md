@@ -11,6 +11,8 @@ Made for low-motivation days, ADHD brains, and executive dysfunction.
 - **"Pick for me".** Takes the decision away when choosing feels impossible.
 - **5-minute timer.** "Just try it for 5 minutes, then you're free." A gentle way past the hard part: starting.
 - **A sky that brightens.** Each step you take raises the sun over the hills. It never goes backwards.
+- **Biscuit the fox.** Pops up from behind the hill with a kind word when she finishes a task or tries a glimmer,
+  and once in a while on its own. Out of sight the rest of the time.
 - **Garden.** Each day you do even one thing, a flower grows. No streaks, nothing to break, no guilt.
 - **Glimmers.** Tiny pleasant things to try, then rate ("nothing much / a tiny bit nice / actually nice").
   The ones that felt nice go into a **glimmer jar**, so she slowly rediscovers what she enjoys.

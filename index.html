@@ -167,7 +167,6 @@
   .dots i.on { background: var(--sage); }
   .dots i.cur { background: var(--lav); width: 24px; border-radius: 6px; }
   .focus-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 30px 4px; }
-  .affirm { color: var(--sage); font-weight: 800; min-height: 24px; animation: fadeIn .5s ease; }
   .step-text { font-family: var(--serif); font-size: 31px; line-height: 1.28; margin: 0; animation: rise .45s ease; }
   .timer { text-align: center; margin-bottom: 14px; }
   .timer .clock { font-family: var(--serif); font-size: 34px; color: var(--lav-d); }
@@ -176,8 +175,13 @@
   .celebrate { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; }
   .celebrate h2 { font-size: 32px; }
   .celebrate .btn { min-width: 240px; margin-top: 8px; }
-  .sunburst { width: 150px; height: 150px; margin-bottom: 8px; }
-  .sunburst .rays { transform-origin: 75px 75px; animation: spin 40s linear infinite; }
+  .cele-scene { position: relative; width: 280px; height: 170px; margin-bottom: 4px; }
+  .cele-scene > svg { width: 100%; height: 100%; display: block; }
+  .cele-scene .rays { transform-origin: 205px 62px; animation: spin 40s linear infinite; }
+  .cele-scene .cele-fox { animation: foxUp .7s cubic-bezier(.34, 1.4, .5, 1) .45s both; }
+  .cele-scene .bubble { position: absolute; left: 0; top: 0; max-width: 150px; text-align: left; animation: fadeIn .4s ease 1.1s both; }
+  .cele-scene .bubble::before { left: 46px; bottom: -7px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  @keyframes foxUp { from { transform: translateY(95px); } to { transform: translateY(0); } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -193,6 +197,23 @@
   /* Toast */
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px); background: #4b4466; color: #fff; padding: 12px 18px; border-radius: 16px; font-weight: 700; font-size: 15px; max-width: 90vw; width: max-content; opacity: 0; pointer-events: none; transition: all .35s ease; z-index: 70; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Biscuit the fox: peeks up from behind the front hill for a few seconds, then ducks back down */
+  .sky-front { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .fox-peek { position: absolute; left: 7%; bottom: 0; width: 86px; height: 86px; padding: 0; border: 0; background: none; transform: translateY(105%); transition: transform .7s cubic-bezier(.34, 1.3, .5, 1), visibility 0s .7s; visibility: hidden; }
+  .fox-peek.show { transform: translateY(-30%); visibility: visible; transition: transform .7s cubic-bezier(.34, 1.3, .5, 1), visibility 0s; }
+  .fox-peek svg, .cele-fox svg { width: 100%; height: 100%; display: block; }
+  .fox-peek.wiggle .fox-inner { animation: wiggle .6s ease; }
+  .fox-inner { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; }
+  .bubble { background: #fff; color: var(--ink); border-radius: 16px; padding: 9px 13px; font-size: 14px; font-weight: 700; line-height: 1.35; box-shadow: 0 6px 18px rgba(50, 35, 90, .18); position: relative; }
+  .bubble::before { content: ""; position: absolute; left: -7px; bottom: 12px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; }
+  .sky .bubble { position: absolute; left: calc(7% + 88px); bottom: 60px; max-width: 188px; opacity: 0; transform: scale(.85); transform-origin: 0 100%; transition: opacity .25s, transform .25s; pointer-events: none; }
+  .sky .bubble.show { opacity: 1; transform: none; transition: opacity .3s .5s, transform .35s .5s cubic-bezier(.3, 1.4, .5, 1); }
+  .sky .bubble.swap { animation: pop .35s cubic-bezier(.3, 1.4, .5, 1); }
+  .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+  @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 60% { transform: rotate(6deg); } }
+  @keyframes pop { from { opacity: .3; transform: scale(.9); } to { opacity: 1; transform: none; } }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -218,8 +239,8 @@
       <rect width="400" height="230" fill="url(#skyGrad)"/>
       <g id="stars" fill="#fff"></g>
       <g id="sunG">
-        <circle cx="300" cy="0" r="70" fill="url(#sunGlow)"/>
-        <circle cx="300" cy="0" r="21" fill="#fff1d2"/>
+        <circle cx="330" cy="0" r="70" fill="url(#sunGlow)"/>
+        <circle cx="330" cy="0" r="21" fill="#fff1d2"/>
       </g>
       <g opacity=".55" fill="#fff">
         <g class="cloud"><ellipse cx="60" cy="70" rx="34" ry="9"/><ellipse cx="78" cy="64" rx="18" ry="9"/></g>
@@ -227,6 +248,9 @@
       </g>
       <path id="hillBack" class="hill"/>
       <path id="hillMid" class="hill"/>
+    </svg>
+    <button class="fox-peek" id="foxPeek" data-act="fox" aria-label="Biscuit the fox. Tap for another encouraging word." aria-hidden="true" tabindex="-1"><span class="fox-inner"></span></button>
+    <svg class="sky-front" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path id="hillFront" class="hill"/>
       <g id="flowers"></g>
     </svg>
@@ -234,6 +258,7 @@
       <h1 id="greetTitle">Hello</h1>
       <p id="greetSub"></p>
     </div>
+    <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
   </header>
 
   <main id="view" aria-live="polite"></main>
@@ -259,8 +284,7 @@
 </div>
 
 <div id="focus" class="focus" hidden role="dialog" aria-modal="true" aria-label="One step at a time"></div>
-<div id="modal" class="modal-wrap" hidden role="dialog" aria-modal="true"></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal-wrap" hidden role="dialog" aria-modal="true"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -406,8 +430,79 @@
     "Little things add up, quietly.",
   ];
 
-  const STEP_CHEERS = ["Nice.", "That counts.", "One step, done.", "Look at you.", "Gently does it.", "That's real progress.", "Small steps are still steps.", "Good. Keep it soft."];
   const DONE_CHEERS = ["You did it.", "Look at that.", "That's done.", "Well done, you.", "One thing, finished."];
+
+  // Biscuit the fox's phrases, by situation
+  const FOX = {
+    intro: ["Hi, I'm Biscuit! 🦊 I'll pop up now and then to cheer you on."],
+    general: [
+      "You don't have to do it all. Just the next tiny bit.",
+      "Foxes take it one little hop at a time. You can too.",
+      "Slow and steady is a real way to go.",
+      "I'm proud of you for being here.",
+      "Even foxes have stay-in-the-den days. That's okay.",
+      "Being gentle with yourself counts as doing something.",
+      "You're doing better than your brain is telling you.",
+      "One step. Then we'll see how it feels.",
+      "Resting isn't failing. It's recharging.",
+      "I believe in you. Quietly, but a lot.",
+      "Hard days still count as days you got through.",
+      "No rush. I'll wait right here.",
+      "Could you have a sip of water? For me? 💧",
+      "Done is better than perfect.",
+      "You're allowed to start messy.",
+      "You don't need to feel motivated to begin. Tiny is enough.",
+      "Whatever you manage today, I'm on your side.",
+      "Small things count. They really, really do.",
+      "You're not lazy. Some days are just heavy.",
+      "I saved you a cosy spot on the hill. 🌼",
+      "Every tiny thing you do grows a flower. I'm keeping count. 🌸",
+    ],
+    morning: [
+      "Morning! No leaping up needed. Let's just wiggle our toes.",
+      "Days can start slowly. Mine always do. 🦊",
+      "Good morning! Being awake is step one, and you've done it.",
+    ],
+    evening: [
+      "You made it through today. That matters.",
+      "Evening! Time to be extra soft with yourself.",
+      "Whatever today looked like, you got through it. 🌙",
+    ],
+    night: [
+      "It's late. Be kind to yourself, okay? Rest is good.",
+      "Night owl hours! A glass of water by the bed would help tomorrow-you.",
+    ],
+    energy1: ["Empty days are allowed. We'll go super small together.", "Low battery? Then we go slow. I'm a pro at slow."],
+    energy2: ["A little is plenty. Let's find one small thing.", "A little energy is still energy! 🌱"],
+    energy3: ["Ooh, some energy! Let's spend it kindly, not all at once.", "Nice! Just remember to leave some for you."],
+    step: ["You did some steps! Every one counts.", "Stopping is fine. You still moved forward.", "A few little hops! That's how foxes get places. 🦊"],
+    task: ["A whole thing, done! Happy fox wiggle.", "You finished it! I'm doing a little fox dance.", "Look at you go! The sky's getting brighter.", "Yay! That's real progress. I'm so proud."],
+    glimmer: ["I love that you tried that. ✨", "Noticing nice things is a skill, and you're practising!", "Ooh, a glimmer! Into the jar it goes."],
+  };
+
+  // Original drawing: a sitting fox, facing forward, with a white-tipped tail
+  function foxSvg(withTail = true) {
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      ${withTail ? `<path d="M54 84 C 74 93, 97 80, 91 58 C 89 52, 85 48, 80 46 C 85 58, 80 71, 56 72 Z" fill="#e8935e"/>
+      <path d="M80 46 C 86 47, 92 52, 91 60 C 88 57, 85 55, 82.5 54 C 82.5 51, 81.5 48.5, 80 46 Z" fill="#fff7f0"/>` : ""}
+      <ellipse cx="46" cy="73" rx="22" ry="19" fill="#e8935e"/>
+      <path d="M46 55 C 54 58, 56 70, 52 80 C 50 84, 42 84, 40 80 C 36 70, 38 58, 46 55 Z" fill="#fff7f0"/>
+      <ellipse cx="37" cy="91" rx="6.5" ry="3.8" fill="#5a3e3a"/>
+      <ellipse cx="55" cy="91" rx="6.5" ry="3.8" fill="#5a3e3a"/>
+      <path d="M24 30 L21 5 L41 20 Z" fill="#e8935e"/><path d="M26 25 L24.5 12 L35 20 Z" fill="#5a3e3a"/>
+      <path d="M68 30 L71 5 L51 20 Z" fill="#e8935e"/><path d="M66 25 L67.5 12 L57 20 Z" fill="#5a3e3a"/>
+      <path d="M46 17 C 64 17, 74 29, 72 40 C 70 50, 58 58, 46 60 C 34 58, 22 50, 20 40 C 18 29, 28 17, 46 17 Z" fill="#e8935e"/>
+      <path d="M46 38 C 54 38, 65 40, 70 44 C 64 54, 54 59, 46 60 C 38 59, 28 54, 22 44 C 27 40, 38 38, 46 38 Z" fill="#fff7f0"/>
+      <g class="eyes">
+        <ellipse cx="36" cy="36" rx="2.7" ry="3.3" fill="#3b2a2a"/><circle cx="37" cy="35" r="0.9" fill="#fff"/>
+        <ellipse cx="56" cy="36" rx="2.7" ry="3.3" fill="#3b2a2a"/><circle cx="57" cy="35" r="0.9" fill="#fff"/>
+      </g>
+      <ellipse cx="29.5" cy="46" rx="3" ry="2" fill="#f5a9a0"/>
+      <ellipse cx="62.5" cy="46" rx="3" ry="2" fill="#f5a9a0"/>
+      <ellipse cx="46" cy="49.5" rx="3.3" ry="2.5" fill="#3b2a2a"/>
+      <path d="M42.8 53 q3.2 2.8 6.4 0" stroke="#3b2a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
 
   /* =========================================================
      State
@@ -472,6 +567,66 @@
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  /* =========================================================
+     Biscuit the fox
+     ========================================================= */
+  let lastSaid = "";
+  function timeOfDayCat() {
+    const h = new Date().getHours();
+    if (h >= 4 && h < 11) return "morning";
+    if (h >= 17 && h < 21) return "evening";
+    if (h >= 21 || h < 4) return "night";
+    return "general";
+  }
+  function phrase(cat) {
+    const list = FOX[cat] || FOX.general;
+    const opts = list.filter(s => s !== lastSaid);
+    return (lastSaid = pick(opts.length ? opts : list));
+  }
+  function restartClass(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  let peekTimer = null;
+  let nextVisit = Date.now() + (4 + Math.random() * 4) * 60e3;
+
+  // Biscuit pops up from behind the hill with a phrase, then ducks back down.
+  function peek(cat, ms) {
+    const fox = $("#foxPeek"), b = $("#bubble");
+    const wasShowing = fox.classList.contains("show");
+    b.textContent = phrase(cat);
+    if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (wasShowing) { restartClass(b, "swap"); restartClass(fox, "wiggle"); }
+    fox.classList.add("show");
+    b.classList.add("show");
+    fox.removeAttribute("aria-hidden");
+    fox.removeAttribute("tabindex");
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(hidePeek, ms || Math.max(5500, lastSaid.length * 75));
+    nextVisit = Date.now() + (4 + Math.random() * 5) * 60e3; // no surprise visits right after this one
+  }
+  function hidePeek() {
+    clearTimeout(peekTimer);
+    const fox = $("#foxPeek");
+    fox.classList.remove("show");
+    fox.setAttribute("aria-hidden", "true");
+    fox.setAttribute("tabindex", "-1");
+    $("#bubble").classList.remove("show");
+  }
+
+  function initFox() {
+    $(".fox-inner").innerHTML = foxSvg();
+    $("#foxPeek").addEventListener("animationend", e => e.currentTarget.classList.remove("wiggle"));
+    if (!state.metFox) {
+      state.metFox = true; save();
+      setTimeout(() => peek("intro", 7000), 1200);
+    } else if (Math.random() < .5) {
+      setTimeout(() => peek(Math.random() < .6 ? timeOfDayCat() : "general"), 1500);
+    }
+    // Every now and then, an unprompted little visit (only when the sky is in view)
+    setInterval(() => {
+      if (document.hidden || flow || !$("#modal").hidden || window.scrollY > 60 || Date.now() < nextVisit) return;
+      peek(Math.random() < .25 ? timeOfDayCat() : "general");
+    }, 30e3);
   }
 
   /* =========================================================
@@ -803,7 +958,8 @@
   function startFlow(id) {
     const t = findTask(id);
     if (!t) return;
-    flow = { task: t, i: 0, done: 0, finished: false, cheer: "", timerEnd: null, timerDone: false };
+    flow = { task: t, i: 0, done: 0, finished: false, timerEnd: null, timerDone: false };
+    hidePeek();
     document.body.style.overflow = "hidden";
     renderFlow();
   }
@@ -811,6 +967,7 @@
   function closeFlow() {
     flow = null;
     clearInterval(timerTick);
+    hidePeek();
     document.body.style.overflow = "";
     $("#focus").hidden = true;
     render();
@@ -834,15 +991,20 @@
 
     if (flow.finished) {
       const did = flow.done > 0;
+      // Sun on the right; Biscuit hops up from behind the hill on the left (never in front of the sun)
       el.innerHTML = `<div class="focus-inner"><div class="celebrate">
-        <svg class="sunburst" viewBox="0 0 150 150" aria-hidden="true">
-          <g class="rays" stroke="#f7c98d" stroke-width="4" stroke-linecap="round">
-            ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${75 + Math.cos(a) * 46}" y1="${75 + Math.sin(a) * 46}" x2="${75 + Math.cos(a) * 62}" y2="${75 + Math.sin(a) * 62}"/>`; }).join("")}
-          </g>
-          <circle cx="75" cy="75" r="34" fill="#ffd89e"/>
-          <path d="M62 80 q13 12 26 0" stroke="#b9805a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          <circle cx="64" cy="70" r="3" fill="#b9805a"/><circle cx="86" cy="70" r="3" fill="#b9805a"/>
-        </svg>
+        <div class="cele-scene">
+          <svg viewBox="0 0 280 180" aria-hidden="true">
+            <g class="rays" stroke="#f7c98d" stroke-width="3.5" stroke-linecap="round">
+              ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${(205 + Math.cos(a) * 38).toFixed(1)}" y1="${(62 + Math.sin(a) * 38).toFixed(1)}" x2="${(205 + Math.cos(a) * 50).toFixed(1)}" y2="${(62 + Math.sin(a) * 50).toFixed(1)}"/>`; }).join("")}
+            </g>
+            <circle cx="205" cy="62" r="29" fill="#ffd89e"/>
+            ${did ? `<g class="cele-fox"><svg x="38" y="78" width="100" height="100">${foxSvg(false).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg></g>` : ""}
+            <path d="M2 180 C 20 150, 70 134, 140 136 C 205 138, 255 148, 278 180 Z" fill="#b5ccbb"/>
+            <path d="M18 180 C 50 160, 120 152, 175 156 C 225 160, 255 168, 266 180 Z" fill="#9fbca8"/>
+          </svg>
+          ${did ? `<div class="bubble">${esc(phrase("task"))}</div>` : ""}
+        </div>
         <h2>${did ? pick(DONE_CHEERS) : "That's okay."}</h2>
         <p class="muted">${did ? `${t.icon} ${esc(t.name)} — ${plural(flow.done, "tiny step")}. The sky got a little brighter.` : "Just looking at it was a start. Maybe later — or maybe not today. Both are fine."}</p>
         <button class="btn btn-primary big" data-act="flow-close">Back to today</button>
@@ -860,7 +1022,6 @@
       </div>
       <div class="dots" aria-hidden="true">${t.steps.map((_, j) => `<i class="${j < flow.i ? "on" : ""} ${j === flow.i ? "cur" : ""}"></i>`).join("")}</div>
       <div class="focus-body">
-        <p class="affirm" key="${flow.i}">${esc(flow.cheer)}</p>
         <p class="eyebrow">Just this one thing</p>
         <p class="step-text">${esc(step)}</p>
       </div>
@@ -882,9 +1043,6 @@
     if (didIt) {
       flow.done++;
       addLog("step", t.steps[flow.i], t.id);
-      flow.cheer = pick(STEP_CHEERS);
-    } else {
-      flow.cheer = "Skipped — that's allowed.";
     }
     flow.i++;
     if (flow.i >= t.steps.length) {
@@ -966,8 +1124,10 @@
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
         break;
+      case "fox":
+        peek(Math.random() < .2 ? timeOfDayCat() : "general"); break;
       case "energy":
-        d.energy = Number(b.dataset.v); ui.suggestion = null; save(); render(); break;
+        d.energy = Number(b.dataset.v); ui.suggestion = null; save(); render(); peek("energy" + d.energy); break;
       case "energy-reset":
         d.energy = null; save(); render(); break;
       case "start":
@@ -996,10 +1156,16 @@
         const n = flow ? flow.done : 0;
         closeFlow();
         toast(n ? `Stopping is allowed. You did ${plural(n, "step")} — that's real.` : "That's okay. Maybe later — or maybe not today.");
+        if (n) { window.scrollTo(0, 0); peek("step"); }
         break;
       }
-      case "flow-close": closeFlow(); break;
-      case "flow-glimmer": ui.tab = "glimmers"; ui.glimmerStage = "idea"; closeFlow(); window.scrollTo(0, 0); break;
+      case "flow-close":
+      case "flow-glimmer": {
+        if (act === "flow-glimmer") { ui.tab = "glimmers"; ui.glimmerStage = "idea"; }
+        closeFlow();
+        window.scrollTo(0, 0);
+        break;
+      }
 
       case "glimmer-tried": ui.glimmerStage = "rate"; render(); break;
       case "glimmer-another":
@@ -1013,6 +1179,7 @@
         save();
         ui.glimmerStage = "done";
         render();
+        peek("glimmer");
         break;
       }
 
@@ -1050,7 +1217,7 @@
       if (!text) return;
       state.jar.push({ text, date: todayKey() });
       addLog("glimmer", text, null);
-      save(); render(); toast("Into the jar it goes ✨");
+      save(); render(); peek("glimmer");
     }
   });
 
@@ -1072,6 +1239,7 @@
 
   buildSky();
   render();
+  initFox();
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
