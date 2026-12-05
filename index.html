@@ -328,7 +328,7 @@
     { id: "teeth", name: "Brush teeth", icon: "🪥", energy: 1, steps: [
       "Walk to the bathroom.",
       "Put toothpaste on the brush.",
-      "Brush for as long as feels okay. Even 30 seconds counts.",
+      "Brush for as long as feels okay. Any amount is good.",
       "Rinse. Done.",
     ]},
     { id: "fresh", name: "Freshen up", icon: "🫧", energy: 1, steps: [
@@ -370,7 +370,7 @@
       "Get a towel and some clean clothes ready.",
       "Turn on the water and make it warm.",
       "Step in. Just stand in the warm water for a moment.",
-      "Wash whatever feels doable. Even just rinsing off counts.",
+      "Wash whatever feels doable. Rinsing off is great too.",
       "Dry off and get into your clean clothes.",
     ]},
     { id: "tonight", name: "Tonight, for tomorrow-you", icon: "🌙", energy: 1, steps: [
@@ -424,7 +424,7 @@
     "You don't have to feel ready to begin.",
     "Slow is still moving.",
     "Be gentle with yourself today.",
-    "Resting counts. Trying counts.",
+    "Resting matters. Trying matters.",
     "Start small. Then smaller, if you need.",
     "You're allowed to go at your own pace.",
     "Little things add up, quietly.",
@@ -432,52 +432,144 @@
 
   const DONE_CHEERS = ["You did it.", "Look at that.", "That's done.", "Well done, you.", "One thing, finished."];
 
-  // Biscuit the fox's phrases, by situation
+  // Biscuit the fox's phrases, by situation.
+  // Rule: never shrink what she has done ("even", "still", "anyway", "just", "tiny", "meh").
+  // (One chosen exception: "Tiny steps still leave pawprints.")
+  // Gentle, small suggestions for what to do NEXT are fine; praise for what she DID is full praise.
   const FOX = {
     intro: ["Hi, I'm Biscuit! 🦊 I'll pop up now and then to cheer you on."],
     general: [
-      "You don't have to do it all. Just the next tiny bit.",
-      "Foxes take it one little hop at a time. You can too.",
+      "You don't have to do it all. Just the next little bit.",
+      "Foxes take it one hop at a time. You can too.",
       "Slow and steady is a real way to go.",
       "I'm proud of you for being here.",
-      "Even foxes have stay-in-the-den days. That's okay.",
-      "Being gentle with yourself counts as doing something.",
+      "Foxes have stay-in-the-den days too. That's okay.",
+      "Being gentle with yourself is real work.",
       "You're doing better than your brain is telling you.",
       "One step. Then we'll see how it feels.",
       "Resting isn't failing. It's recharging.",
       "I believe in you. Quietly, but a lot.",
-      "Hard days still count as days you got through.",
+      "Getting through a hard day is a real achievement.",
       "No rush. I'll wait right here.",
       "Could you have a sip of water? For me? 💧",
       "Done is better than perfect.",
       "You're allowed to start messy.",
-      "You don't need to feel motivated to begin. Tiny is enough.",
+      "You don't need to feel motivated to begin.",
       "Whatever you manage today, I'm on your side.",
-      "Small things count. They really, really do.",
-      "You're not lazy. Some days are just heavy.",
+      "Everything you do for yourself matters. Really.",
+      "You're not lazy. Some days are heavy.",
       "I saved you a cosy spot on the hill. 🌼",
-      "Every tiny thing you do grows a flower. I'm keeping count. 🌸",
+      "Everything you do grows a flower in your garden. I'm keeping count. 🌸",
+      "You don't have to earn rest. Foxes nap whenever. 💤",
+      "Your pace is the right pace.",
+      "Feelings are like weather. This one will pass too. 🌦️",
+      "Nobody's grading today. Not even me.",
+      "Can you unclench your shoulders a little? There we go.",
+      "Starting is the hardest part. After that it gets lighter.",
+      "You're worth taking care of, on every kind of day.",
+      "Every step you take leaves a pawprint. 🐾",
+      "Tiny steps still leave pawprints. 🐾",
+      "You've gotten through every hard day so far. That's a lot.",
+      "It's okay to do things the easy way.",
+      "If today's a blanket day, I'll be a blanket fox with you.",
+      "Your brain isn't broken. It just needs a different map. 🗺️",
+      "You're allowed to be proud of yourself today.",
+      "Take a slow breath with me? In… and out. 🍃",
+      "You matter, exactly as you are, right now.",
+      "Pick the smallest thing. Then make it smaller.",
+      "Comparing is for apples, not for you. 🍎",
+      "I'm a fox, so I'm biased, but I think you're great.",
+      "I see how hard you're trying, including the parts no one else sees.",
     ],
     morning: [
-      "Morning! No leaping up needed. Let's just wiggle our toes.",
+      "Morning! No leaping up needed. Let's start by wiggling our toes.",
       "Days can start slowly. Mine always do. 🦊",
-      "Good morning! Being awake is step one, and you've done it.",
+      "Good morning! You're awake, and that's step one done.",
+      "Morning! Maybe open a curtain? The sun wants to say hi. ☀️",
+      "Morning stretch? Arms up, like a fox waking in the den.",
+      "New day, fresh start. Yesterday doesn't get a say. 🌱",
+      "A glass of water is a lovely first thing. 💧",
+      "Good morning! Let's aim for one thing today and see how it goes.",
     ],
     evening: [
       "You made it through today. That matters.",
       "Evening! Time to be extra soft with yourself.",
       "Whatever today looked like, you got through it. 🌙",
+      "Evening! What's one thing that felt okay today?",
+      "The day is winding down. You can too.",
+      "Whatever didn't get done can wait for tomorrow. 🌙",
+      "Cosy socks and a warm drink? Sounds like a plan.",
+      "You showed up today. I saw it. 🧡",
     ],
     night: [
       "It's late. Be kind to yourself, okay? Rest is good.",
       "Night owl hours! A glass of water by the bed would help tomorrow-you.",
+      "Brains get loud at night. Thoughts look smaller in the morning. 🌙",
+      "Phone down soon? Your eyes deserve a rest.",
+      "Foxes curl up eventually too. Sleep tight. 💤",
+      "Late nights happen. Tomorrow can start gently.",
     ],
-    energy1: ["Empty days are allowed. We'll go super small together.", "Low battery? Then we go slow. I'm a pro at slow."],
-    energy2: ["A little is plenty. Let's find one small thing.", "A little energy is still energy! 🌱"],
-    energy3: ["Ooh, some energy! Let's spend it kindly, not all at once.", "Nice! Just remember to leave some for you."],
-    step: ["You did some steps! Every one counts.", "Stopping is fine. You still moved forward.", "A few little hops! That's how foxes get places. 🦊"],
-    task: ["A whole thing, done! Happy fox wiggle.", "You finished it! I'm doing a little fox dance.", "Look at you go! The sky's getting brighter.", "Yay! That's real progress. I'm so proud."],
-    glimmer: ["I love that you tried that. ✨", "Noticing nice things is a skill, and you're practising!", "Ooh, a glimmer! Into the jar it goes."],
+    energy1: [
+      "Empty days are allowed. We'll go gently together.",
+      "Low battery? Then we go slow. I'm a pro at slow.",
+      "Running on empty is hard. Thanks for telling me. 🧡",
+      "Today, water, food and rest make a full day.",
+      "Let's be gentle today. Really, really gentle.",
+    ],
+    energy2: [
+      "A little energy is plenty to start with.",
+      "Thanks for checking in with yourself! 🌱",
+      "Let's pick one thing that feels doable.",
+      "Okay! One thing, then we'll see.",
+    ],
+    energy3: [
+      "Ooh, some energy! Let's spend it kindly, not all at once.",
+      "Nice! Remember to leave some for you.",
+      "Yay! Maybe pick one thing that's been bugging you?",
+      "Some energy, nice! Breaks are part of the plan too.",
+    ],
+    step: [
+      "You took real steps today. Each one matters.",
+      "Stopping is fine. You moved forward today.",
+      "Those hops are how foxes get places. 🦊 Well done.",
+      "You put real effort in. Well done.",
+      "You started. That's the hardest part, and you did it.",
+      "Resting now is smart, not lazy. 🧡",
+      "I counted every one of those steps. 🐾 Proud of you.",
+    ],
+    task: [
+      "A whole thing, done! Happy fox wiggle.",
+      "You finished it! I'm doing a little fox dance.",
+      "Look at you go! The sky's getting brighter.",
+      "Yay! That's real progress. I'm so proud.",
+      "You did it! My tail is wagging. 🦊",
+      "Done and dusted! Take a second to feel that.",
+      "Another flower for your garden! 🌸",
+      "See? You can do hard things.",
+      "That matters! It really, really does.",
+      "Ta-da! Look what you did.",
+      "One more thing off your plate. Phew!",
+      "You did that! Not your motivation. You. 🧡",
+      "High five! 🐾 (That's my paw.)",
+      "You showed up for yourself. That's huge.",
+      "Finished! A rest sounds lovely now. 🧡",
+      "I knew you could. I'm so happy for you!",
+    ],
+    glimmer: [
+      "I love that you tried that. ✨",
+      "Noticing nice things is a skill, and you're practising!",
+      "Ooh, a glimmer! Into the jar it goes.",
+      "Every glimmer makes the jar brighter. ✨",
+      "Every spark adds up. ✨",
+      "Your jar is your map back to good things. 🗺️",
+      "I'm saving that one for a rainy day. ☔",
+    ],
+    glimmerMeh: [
+      "Trying something new is brave. Thank you for doing it.",
+      "Now we know more about what you like. That's useful!",
+      "You gave it a real try. I'm proud of that. 🧡",
+      "Flat days make everything feel flat. Showing up on one takes real strength.",
+    ],
   };
 
   // Original drawing: a sitting fox, facing forward, with a white-tipped tail
@@ -786,7 +878,7 @@
         <p class="muted">Nothing yet — and that's okay. Opening this was a step. Every step you take will make the sky a little brighter.</p></section>`;
     }
     return `<section class="card"><h2>Today so far</h2>
-      <p class="muted small">${plural(steps, "tiny step")} taken. Every single one counted.</p>
+      <p class="muted small">${plural(steps, "step")} taken today. Every one of them matters.</p>
       ${items.length ? `<ul class="log">${items.map(e => `<li><span class="dot ${e.type === "glimmer" ? "g" : ""}">${e.type === "glimmer" ? "✦" : "✓"}</span><span>${esc(e.text)}</span></li>`).join("")}</ul>` : ""}
     </section>`;
   }
@@ -884,9 +976,9 @@
     } else {
       const r = ui.lastRating;
       const msg = r === 0
-        ? "That's useful to know, and you still did it. When everything feels flat, enjoyment often comes back slowly — after doing things, not before."
+        ? "That's useful to know, and you did it. When everything feels flat, enjoyment often comes back slowly — after doing things, not before."
         : r === 1
-          ? "A tiny bit nice is a real thing. It's in your jar now. Those little sparks are how it starts."
+          ? "“A tiny bit nice” is a real, good feeling. It's in your jar now. This is how it starts."
           : "That's lovely. It's in your jar — so you can come back to it on a harder day.";
       card = `<p class="eyebrow">Noted</p><p>${msg}</p>
         <button class="btn btn-soft" data-act="glimmer-another">Show me another</button>`;
@@ -900,7 +992,7 @@
         <p class="muted small">Things that felt even a little bit nice. A map back to what you enjoy.</p>
         ${jar.length
           ? `<div class="jar">${jar.slice(0, 40).map(j => `<span>${esc(j.text)}</span>`).join("")}</div>`
-          : `<p class="muted small" style="margin:0">Empty for now. It'll fill up slowly — even “a tiny bit nice” goes in here.</p>`}
+          : `<p class="muted small" style="margin:0">Empty for now. Anything that felt nice, in any amount, goes in here.</p>`}
       </section>
 
       <section class="card">
@@ -922,11 +1014,11 @@
     const fmt = k => { const [y, m, dd] = k.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
     const grid = days.length
       ? `<div class="garden-grid">${days.map((k, i) => `<div><svg viewBox="0 0 44 54"><ellipse cx="22" cy="50" rx="14" ry="3" fill="#e3ecdf"/>${bigFlower(i)}</svg>${fmt(k)}</div>`).join("")}</div>`
-      : `<p class="muted small" style="margin-top:10px">Your first flower grows the first time you take any tiny step — or try a glimmer.</p>`;
+      : `<p class="muted small" style="margin-top:10px">Your first flower grows the first time you take a step or try a glimmer.</p>`;
 
     return `<section class="card">
         <h2>Your garden</h2>
-        <p class="muted small">Every day you do even one tiny thing, a flower grows — here and on the hill up top. Missed days aren't failures. Gardens rest too.</p>
+        <p class="muted small">Every day you do something for yourself, a flower grows — here and on the hill up top. Missed days aren't failures. Gardens rest too.</p>
         <div class="row" style="gap:12px;margin-top:6px"><span class="big-num">${days.length}</span><span class="muted">${days.length === 1 ? "day" : "days"} of showing up<br>for yourself</span></div>
         ${grid}
       </section>
@@ -1006,7 +1098,7 @@
           ${did ? `<div class="bubble">${esc(phrase("task"))}</div>` : ""}
         </div>
         <h2>${did ? pick(DONE_CHEERS) : "That's okay."}</h2>
-        <p class="muted">${did ? `${t.icon} ${esc(t.name)} — ${plural(flow.done, "tiny step")}. The sky got a little brighter.` : "Just looking at it was a start. Maybe later — or maybe not today. Both are fine."}</p>
+        <p class="muted">${did ? `${t.icon} ${esc(t.name)} — ${plural(flow.done, "step")} done. The sky got brighter.` : "Looking at it was a start. Maybe later — or maybe not today. Both are fine."}</p>
         <button class="btn btn-primary big" data-act="flow-close">Back to today</button>
         <button class="btn btn-ghost" data-act="flow-glimmer">Do something nice for myself ✨</button>
       </div></div>`;
@@ -1155,7 +1247,7 @@
       case "stop": {
         const n = flow ? flow.done : 0;
         closeFlow();
-        toast(n ? `Stopping is allowed. You did ${plural(n, "step")} — that's real.` : "That's okay. Maybe later — or maybe not today.");
+        toast(n ? `Stopping is allowed. You did ${plural(n, "step")} today. Well done.` : "That's okay. Maybe later — or maybe not today.");
         if (n) { window.scrollTo(0, 0); peek("step"); }
         break;
       }
@@ -1179,7 +1271,7 @@
         save();
         ui.glimmerStage = "done";
         render();
-        peek("glimmer");
+        peek(r > 0 ? "glimmer" : "glimmerMeh");
         break;
       }
 

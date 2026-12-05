@@ -1,5 +1,5 @@
 // Lets Soft Start open even without an internet connection.
-const CACHE = "soft-start-v2";
+const CACHE = "soft-start-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", e => {
