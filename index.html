@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soft Start</title>
+<meta name="description" content="A gentle companion for getting up and getting through the day, one tiny step at a time.">
+<meta name="theme-color" content="#9a88b8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf7f2;
+    --card: #ffffff;
+    --ink: #3d3a4b;
+    --soft: #7a7590;
+    --lav: #8c7ab8;
+    --lav-d: #5d4c8a;
+    --lav-l: #efe9f8;
+    --peach: #f2a88f;
+    --peach-l: #fdeee6;
+    --sage: #6f9a85;
+    --sage-l: #e6f0ea;
+    --line: #eee8e1;
+    --radius: 22px;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: linear-gradient(180deg, #f3eef8 0%, var(--bg) 40%);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #b9a8e0; outline-offset: 2px; }
+
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 104px; background: var(--bg); box-shadow: 0 0 60px rgba(120, 100, 160, .08); }
+
+  /* ---------- Sky ---------- */
+  .sky { position: relative; height: 230px; overflow: hidden; border-radius: 0 0 34px 34px; }
+  .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sky stop { transition: stop-color 1.8s ease; }
+  .sky .hill { transition: fill 1.8s ease; }
+  #sunG { transition: transform 1.8s cubic-bezier(.3,.7,.3,1); }
+  #stars { transition: opacity 1.8s ease; }
+  .cloud { animation: drift 70s linear infinite; }
+  .cloud.c2 { animation-duration: 95s; animation-delay: -40s; }
+  @keyframes drift { from { transform: translateX(-120px); } to { transform: translateX(460px); } }
+  .flower { transform-box: fill-box; transform-origin: bottom center; animation: grow .9s ease-out both; }
+  @keyframes grow { from { transform: scale(0); } to { transform: scale(1); } }
+
+  .greet { position: absolute; left: 22px; right: 22px; top: calc(20px + env(safe-area-inset-top)); color: #fff; text-shadow: 0 1px 10px rgba(50, 35, 90, .35); }
+  .greet h1 { font-family: var(--serif); font-weight: 500; font-size: 29px; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+  .greet p { margin: 6px 0 0; font-size: 15.5px; font-weight: 600; opacity: .95; }
+
+  /* ---------- Layout ---------- */
+  main { padding: 18px 16px 0; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; border: 1px solid var(--line); box-shadow: 0 3px 18px rgba(90, 70, 130, .06); }
+  .card.tint-lav { background: var(--lav-l); border-color: #e4dcf3; }
+  .card.tint-peach { background: var(--peach-l); border-color: #f6dfd3; }
+  .card.tint-sage { background: var(--sage-l); border-color: #d7e6dd; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.25; margin: 0 0 6px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 22px 4px 10px; font-weight: 800; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--soft); }
+  .small { font-size: 14px; }
+  .eyebrow { font-size: 12.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--lav); margin-bottom: 8px; }
+
+  .btn { appearance: none; border: 0; font-weight: 800; border-radius: 999px; padding: 14px 22px; font-size: 16px; transition: transform .15s ease, background .2s ease, box-shadow .2s ease; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--lav); color: #fff; box-shadow: 0 6px 16px rgba(140, 122, 184, .35); }
+  .btn-primary:hover { background: #7f6cad; }
+  .btn-soft { background: var(--lav-l); color: var(--lav-d); }
+  .btn-peach { background: var(--peach); color: #fff; box-shadow: 0 6px 16px rgba(242, 168, 143, .4); }
+  .btn-ghost { background: transparent; color: var(--soft); padding: 12px 14px; }
+  .btn-block { width: 100%; }
+  .btn.big { padding: 19px 22px; font-size: 19px; }
+  .link { background: none; border: 0; padding: 0; color: var(--lav-d); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #cfc3e8; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row.center { justify-content: center; }
+  .mt { margin-top: 14px; }
+
+  /* Energy */
+  .energy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .energy button { background: #faf8fd; border: 1.5px solid #e8e1f3; border-radius: 18px; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; line-height: 1.2; transition: transform .15s, border-color .2s, background .2s; }
+  .energy button:hover { border-color: var(--lav); background: var(--lav-l); }
+  .energy button:active { transform: scale(.96); }
+  .energy svg { width: 40px; height: 22px; }
+
+  /* Next step */
+  .next-title { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .ico { font-size: 28px; width: 50px; height: 50px; flex: none; display: grid; place-items: center; background: var(--peach-l); border-radius: 16px; }
+  .next-title h2 { margin: 0; }
+
+  /* Quick actions */
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .quick button { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 22px; box-shadow: 0 3px 14px rgba(90, 70, 130, .05); transition: transform .15s; }
+  .quick button:active { transform: scale(.96); }
+  .quick span { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+
+  /* Lists */
+  .log { list-style: none; padding: 0; margin: 8px 0 0; }
+  .log li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px dashed var(--line); }
+  .log li:first-child { border-top: 0; }
+  .log .dot { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--sage-l); color: var(--sage); display: grid; place-items: center; font-size: 12px; font-weight: 800; margin-top: 1px; }
+  .log .dot.g { background: var(--peach-l); color: #d98468; }
+
+  .task { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-bottom: 8px; transition: transform .15s, border-color .2s; }
+  .task:hover { border-color: #ddd2ee; }
+  .task:active { transform: scale(.985); }
+  .task .ico { width: 44px; height: 44px; font-size: 23px; border-radius: 14px; }
+  .task .meta { flex: 1; min-width: 0; }
+  .task .name { font-weight: 800; display: block; }
+  .task .sub { font-size: 13.5px; color: var(--soft); }
+  .task .check { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: #fff; font-size: 14px; font-weight: 800; flex: none; }
+  .task .edit-btn { border: 0; background: var(--peach-l); color: #b8634a; font-weight: 800; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+
+  form.add label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 6px; }
+  form.add input, form.add select, form.add textarea, .field { width: 100%; border: 1.5px solid #e6dff0; background: #fdfcff; border-radius: 14px; padding: 12px 14px; font-size: 16px; }
+  form.add textarea { min-height: 110px; resize: vertical; }
+  details summary { cursor: pointer; font-weight: 800; color: var(--lav-d); list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "+ "; }
+  details[open] summary::before { content: "– "; }
+
+  /* Glimmers */
+  .glimmer-text { font-family: var(--serif); font-size: 24px; line-height: 1.3; margin: 6px 0 16px; }
+  .rate { display: grid; gap: 8px; margin-top: 10px; }
+  .rate button { text-align: left; border: 1.5px solid #f2dccf; background: #fff; border-radius: 16px; padding: 13px 16px; font-weight: 700; }
+  .rate button:hover { background: #fff7f2; }
+  .jar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .jar span { background: #fff; border: 1px solid #f3dccf; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; }
+
+  /* Garden */
+  .garden-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-top: 12px; }
+  .garden-grid div { text-align: center; font-size: 11.5px; color: var(--soft); font-weight: 700; }
+  .garden-grid svg { width: 44px; height: 54px; display: block; margin: 0 auto; }
+  .big-num { font-family: var(--serif); font-size: 44px; line-height: 1; color: var(--lav-d); }
+
+  /* Bottom nav */
+  nav.tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(255, 255, 255, .93); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); z-index: 20; }
+  nav.tabs button { background: none; border: 0; font-size: 12.5px; font-weight: 800; color: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px; border-radius: 16px; transition: background .2s, color .2s; }
+  nav.tabs svg { width: 24px; height: 24px; }
+  nav.tabs button[aria-current="page"] { color: var(--lav-d); background: var(--lav-l); }
+
+  /* Focus mode */
+  .focus { position: fixed; inset: 0; z-index: 50; background: linear-gradient(180deg, #ece5f7 0%, #f8eef0 55%, #fdf1e8 100%); overflow-y: auto; animation: fadeIn .35s ease; }
+  .focus[hidden], .modal-wrap[hidden] { display: none; }
+  .focus-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); }
+  .focus-top { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--lav-d); }
+  .focus-top .title { flex: 1; text-align: center; }
+  .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .7); color: var(--soft); font-size: 18px; font-weight: 800; flex: none; }
+  .count { width: 42px; text-align: right; font-size: 14px; color: var(--soft); }
+  .dots { display: flex; gap: 6px; justify-content: center; margin: 16px 0 0; flex-wrap: wrap; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(140, 122, 184, .22); transition: all .3s; }
+  .dots i.on { background: var(--sage); }
+  .dots i.cur { background: var(--lav); width: 24px; border-radius: 6px; }
+  .focus-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 30px 4px; }
+  .affirm { color: var(--sage); font-weight: 800; min-height: 24px; animation: fadeIn .5s ease; }
+  .step-text { font-family: var(--serif); font-size: 31px; line-height: 1.28; margin: 0; animation: rise .45s ease; }
+  .timer { text-align: center; margin-bottom: 14px; }
+  .timer .clock { font-family: var(--serif); font-size: 34px; color: var(--lav-d); }
+  .timer-msg { background: rgba(255, 255, 255, .75); border-radius: 18px; padding: 14px 16px; font-weight: 700; color: var(--lav-d); }
+  .focus-actions .row { justify-content: center; margin-top: 6px; }
+  .celebrate { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; }
+  .celebrate h2 { font-size: 32px; }
+  .celebrate .btn { min-width: 240px; margin-top: 8px; }
+  .sunburst { width: 150px; height: 150px; margin-bottom: 8px; }
+  .sunburst .rays { transform-origin: 75px 75px; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* Modal */
+  .modal-wrap { position: fixed; inset: 0; z-index: 60; background: rgba(60, 50, 90, .35); display: flex; align-items: flex-end; justify-content: center; animation: fadeIn .25s ease; }
+  .modal { background: var(--bg); width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; border-radius: 28px 28px 0 0; padding: 26px 22px calc(24px + env(safe-area-inset-bottom)); animation: rise .3s ease; }
+  .modal ul { padding-left: 20px; margin: 8px 0 14px; }
+  .modal li { margin: 4px 0; }
+  .help { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; font-size: 14.5px; margin-top: 16px; }
+  .help a { color: var(--lav-d); font-weight: 800; }
+
+  /* Toast */
+  .toast { position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px); background: #4b4466; color: #fff; padding: 12px 18px; border-radius: 16px; font-weight: 700; font-size: 15px; max-width: 90vw; width: max-content; opacity: 0; pointer-events: none; transition: all .35s ease; z-index: 70; text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="sky" aria-hidden="false">
+    <svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A sky that brightens as you take small steps today">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop id="stopTop" offset="0" stop-color="#2e335c"/>
+          <stop id="stopMid" offset=".55" stop-color="#7a6fa6"/>
+          <stop id="stopBot" offset="1" stop-color="#d9a6b0"/>
+        </linearGradient>
+        <radialGradient id="sunGlow">
+          <stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/>
+          <stop offset=".35" stop-color="#ffd9a0" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="230" fill="url(#skyGrad)"/>
+      <g id="stars" fill="#fff"></g>
+      <g id="sunG">
+        <circle cx="300" cy="0" r="70" fill="url(#sunGlow)"/>
+        <circle cx="300" cy="0" r="21" fill="#fff1d2"/>
+      </g>
+      <g opacity=".55" fill="#fff">
+        <g class="cloud"><ellipse cx="60" cy="70" rx="34" ry="9"/><ellipse cx="78" cy="64" rx="18" ry="9"/></g>
+        <g class="cloud c2"><ellipse cx="20" cy="104" rx="26" ry="7"/><ellipse cx="34" cy="99" rx="14" ry="7"/></g>
+      </g>
+      <path id="hillBack" class="hill"/>
+      <path id="hillMid" class="hill"/>
+      <path id="hillFront" class="hill"/>
+      <g id="flowers"></g>
+    </svg>
+    <div class="greet">
+      <h1 id="greetTitle">Hello</h1>
+      <p id="greetSub"></p>
+    </div>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-act="tab" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 6V4M5.6 9.6 4.2 8.2M18.4 9.6l1.4-1.4"/></svg>
+      Today
+    </button>
+    <button data-act="tab" data-tab="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>
+      Tasks
+    </button>
+    <button data-act="tab" data-tab="glimmers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c.7 4.2 2.8 6.3 7 7-4.2.7-6.3 2.8-7 7-.7-4.2-2.8-6.3-7-7 4.2-.7 6.3-2.8 7-7Z"/><path d="M19 16.5c.3 1.4 1 2.1 2.5 2.5-1.4.3-2.1 1-2.5 2.5-.3-1.4-1-2.1-2.5-2.5 1.4-.3 2.1-1 2.5-2.5Z"/></svg>
+      Glimmers
+    </button>
+    <button data-act="tab" data-tab="garden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="2.5"/><path d="M12 3.5a2.5 2.5 0 0 1 0 5M12 10.5V21M12 16c-2.5 0-4.5-1.5-5-4 2.5 0 4.5 1.5 5 4ZM12 18c2.5 0 4.5-1.5 5-4-2.5 0-4.5 1.5-5 4Z"/><path d="M9.6 7.2a2.5 2.5 0 1 0 4.8 1.6M9.6 8.8a2.5 2.5 0 1 1 4.8-1.6"/></svg>
+      Garden
+    </button>
+  </nav>
+</div>
+
+<div id="focus" class="focus" hidden role="dialog" aria-modal="true" aria-label="One step at a time"></div>
+<div id="modal" class="modal-wrap" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+     Content
+     ========================================================= */
+  const ENERGY = [
+    { label: "Running on empty", msg: "Okay. We'll go really gently today. Water, something to eat, and getting up would be a whole win. Resting is allowed too." },
+    { label: "A little", msg: "A little is enough to start. Let's pick one small thing and see how it feels." },
+    { label: "Some", msg: "Lovely. Let's use it kindly — no need to do everything at once." },
+  ];
+
+  const DEFAULT_TASKS = [
+    { id: "bed", name: "Get out of bed", icon: "🌅", energy: 1, steps: [
+      "Take one slow breath. You're awake — that's the first thing done.",
+      "Wiggle your fingers and toes.",
+      "Stretch your arms above your head, still lying down.",
+      "Roll onto your side.",
+      "Push yourself up to sitting. Take your time.",
+      "Put your feet on the floor. Notice how it feels.",
+      "Have a sip of water if there's some nearby.",
+      "Stand up. That's it — you're up.",
+      "Open the curtains or switch on a light.",
+    ]},
+    { id: "water", name: "Drink some water", icon: "💧", energy: 1, steps: [
+      "Find a glass or bottle.",
+      "Fill it up.",
+      "Drink a few sips. Anything more is a bonus.",
+    ]},
+    { id: "eat", name: "Eat something", icon: "🍞", energy: 1, steps: [
+      "Walk to the kitchen. Just walk there — nothing else yet.",
+      "Find one thing you can eat without cooking: toast, fruit, yoghurt, crackers, anything.",
+      "Sit down and eat it. You don't have to finish.",
+    ]},
+    { id: "meds", name: "Meds or vitamins", icon: "💊", energy: 1, steps: [
+      "Get your meds or vitamins out.",
+      "Take them with a sip of water.",
+    ]},
+    { id: "teeth", name: "Brush teeth", icon: "🪥", energy: 1, steps: [
+      "Walk to the bathroom.",
+      "Put toothpaste on the brush.",
+      "Brush for as long as feels okay. Even 30 seconds counts.",
+      "Rinse. Done.",
+    ]},
+    { id: "fresh", name: "Freshen up", icon: "🫧", energy: 1, steps: [
+      "Splash your face with warm water.",
+      "Pat it dry with a soft towel.",
+      "Deodorant, if it's nearby.",
+    ]},
+    { id: "dressed", name: "Get dressed", icon: "👕", energy: 2, steps: [
+      "Pick any top. It doesn't have to match anything.",
+      "Pick any bottoms. Comfy ones totally count.",
+      "Change into them. You're dressed for the day.",
+    ]},
+    { id: "makebed", name: "Make the bed (ish)", icon: "🛏️", energy: 2, steps: [
+      "Pull the covers up. It doesn't need to be neat.",
+      "Put the pillow back at the top.",
+    ]},
+    { id: "dishes", name: "Dishes", icon: "🍽️", energy: 2, steps: [
+      "Go to the sink.",
+      "Wash just three things. Only three.",
+      "Want to do three more? Completely optional — stopping here is fine.",
+    ]},
+    { id: "tidy", name: "Tidy one spot", icon: "🧺", energy: 2, steps: [
+      "Pick one small spot: your bedside, a chair, a patch of floor.",
+      "Put away five things. Count them as you go.",
+      "Throw away any rubbish you can see in that spot.",
+    ]},
+    { id: "trash", name: "Take out the rubbish", icon: "🗑️", energy: 2, steps: [
+      "Tie up the bag.",
+      "Carry it out to the bin.",
+      "Put a fresh bag in, if you have one.",
+    ]},
+    { id: "laundry", name: "Laundry", icon: "🧦", energy: 3, steps: [
+      "Gather clothes into a pile or basket.",
+      "Carry them to the washing machine.",
+      "Load it, add detergent, press start.",
+      "Set a phone alarm for when it'll be done. Future-you will handle the rest.",
+    ]},
+    { id: "shower", name: "Shower", icon: "🚿", energy: 3, steps: [
+      "Get a towel and some clean clothes ready.",
+      "Turn on the water and make it warm.",
+      "Step in. Just stand in the warm water for a moment.",
+      "Wash whatever feels doable. Even just rinsing off counts.",
+      "Dry off and get into your clean clothes.",
+    ]},
+    { id: "tonight", name: "Tonight, for tomorrow-you", icon: "🌙", energy: 1, steps: [
+      "Put a glass of water by your bed.",
+      "Lay out tomorrow's clothes. Any clothes.",
+      "If you can, plug your phone in across the room — so turning off the alarm gets you up.",
+      "Tell yourself: tomorrow only needs one small step.",
+    ]},
+  ];
+
+  const HEAVY_TASK = { id: "heavy", name: "The gentle version of today", icon: "🌧️", energy: 1, steps: [
+    "Have a few sips of water.",
+    "Eat anything at all. Crackers count. A spoonful of something counts.",
+    "Take your meds, if you have any.",
+    "Get comfortable and rest — without guilt. Rest is part of getting better.",
+  ]};
+
+  const GLIMMERS = [
+    "Make a warm drink and hold the cup with both hands.",
+    "Open a window and breathe the fresh air for one minute.",
+    "Play one song you used to love.",
+    "Look at the sky and find one nice colour or cloud.",
+    "Put on the softest thing you own.",
+    "Eat something with a strong flavour: citrus, mint, chocolate, something salty.",
+    "Step outside your front door for two minutes.",
+    "Light a candle, or smell something you like.",
+    "Watch a short video of baby animals.",
+    "Send someone a single emoji. No message needed.",
+    "Stretch like a cat for thirty seconds.",
+    "Sit in a patch of sunlight, or near a lamp.",
+    "Doodle anything for two minutes. Badly is fine.",
+    "Look closely at a plant, a leaf, or a flower.",
+    "Wash your hands slowly in warm water.",
+    "Watch one episode of a comfort show, guilt-free.",
+    "Listen to rain sounds or birdsong for a few minutes.",
+    "Re-read a message that once made you smile.",
+    "Hug a pillow, a pet, or a person for twenty seconds.",
+    "Have a snack you haven't had in a long time.",
+    "Dance — badly, alone — to one song.",
+    "Look through a few old photos you like.",
+    "Lie on the floor and just breathe for a minute.",
+    "Wrap yourself in a blanket like a burrito.",
+    "Walk to the end of the street and back.",
+    "Put your feet in warm water.",
+    "Hum or sing along to something, quietly.",
+    "Look out the window and watch the world for a few minutes.",
+  ];
+
+  const SUBLINES = [
+    "One tiny step is enough.",
+    "You don't have to feel ready to begin.",
+    "Slow is still moving.",
+    "Be gentle with yourself today.",
+    "Resting counts. Trying counts.",
+    "Start small. Then smaller, if you need.",
+    "You're allowed to go at your own pace.",
+    "Little things add up, quietly.",
+  ];
+
+  const STEP_CHEERS = ["Nice.", "That counts.", "One step, done.", "Look at you.", "Gently does it.", "That's real progress.", "Small steps are still steps.", "Good. Keep it soft."];
+  const DONE_CHEERS = ["You did it.", "Look at that.", "That's done.", "Well done, you.", "One thing, finished."];
+
+  /* =========================================================
+     State
+     ========================================================= */
+  const KEY = "softstart.v1";
+  const blank = () => ({ name: "", days: {}, hidden: [], custom: [], ratings: {}, jar: [] });
+  let state = load();
+  const ui = { tab: "today", editing: false, suggestion: null, glimmerStage: "idea" };
+  let flow = null;
+  let timerTick = null;
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && typeof s === "object") return Object.assign(blank(), s);
+    } catch (e) { /* ignore */ }
+    return blank();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } }
+
+  // A "day" starts at 4am, so late nights still belong to the day before.
+  function dateKey(d) {
+    const x = new Date(d.getTime() - 4 * 3600e3);
+    return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  }
+  const todayKey = () => dateKey(new Date());
+  function day() {
+    const k = todayKey();
+    if (!state.days[k]) state.days[k] = { energy: null, log: [] };
+    return state.days[k];
+  }
+  function addLog(type, text, id) {
+    day().log.push({ type, text, id: id || null, at: Date.now() });
+    save();
+  }
+  const allTasks = () => DEFAULT_TASKS.filter(t => !state.hidden.includes(t.id)).concat(state.custom);
+  const findTask = id => id === "heavy" ? HEAVY_TASK : DEFAULT_TASKS.concat(state.custom).find(t => t.id === id);
+  const doneToday = id => day().log.some(e => e.type === "task" && e.id === id);
+  const activeDays = () => Object.keys(state.days).filter(k => (state.days[k].log || []).length > 0).sort();
+
+  /* =========================================================
+     Helpers
+     ========================================================= */
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  function hashStr(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+
+  function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function mix(a, b, t) {
+    const A = hexToRgb(a), B = hexToRgb(b);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  }
+  // Interpolate across three colour stops (p = 0 .. 1)
+  const ramp = (c0, c1, c2, p) => p < .5 ? mix(c0, c1, p * 2) : mix(c1, c2, (p - .5) * 2);
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  /* =========================================================
+     Sky
+     ========================================================= */
+  const hillFns = {
+    back: x => 138 + 16 * Math.sin(x / 70 + 2),
+    mid: x => 162 + 12 * Math.sin(x / 55 + .6),
+    front: x => 192 + 9 * Math.sin(x / 45 + 4),
+  };
+  function hillPath(fn) {
+    let d = "M0,230 L0," + fn(0).toFixed(1);
+    for (let x = 8; x <= 400; x += 8) d += " L" + x + "," + fn(x).toFixed(1);
+    return d + " L400,230 Z";
+  }
+  function buildSky() {
+    $("#hillBack").setAttribute("d", hillPath(hillFns.back));
+    $("#hillMid").setAttribute("d", hillPath(hillFns.mid));
+    $("#hillFront").setAttribute("d", hillPath(hillFns.front));
+    const stars = [[30, 30], [80, 18], [140, 42], [190, 22], [240, 50], [350, 26], [380, 60], [110, 80], [210, 88], [60, 110], [330, 92], [270, 16]];
+    $("#stars").innerHTML = stars.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 1.5}" opacity="${.5 + (i % 4) * .12}"/>`).join("");
+  }
+  const FLOWER_COLORS = ["#f6b7a4", "#f9d48b", "#c9b6ec", "#f4c2d7", "#ffffff", "#a8d5c2"];
+  function flowerSvg(x, y, i, cls) {
+    const h = 8 + ((i * 7) % 6);
+    const c = FLOWER_COLORS[i % FLOWER_COLORS.length];
+    return `<g class="${cls || ""}" style="animation-delay:${(i % 8) * 60}ms">
+      <path d="M${x},${y} q${i % 2 ? 1.5 : -1.5},${-h / 2} 0,${-h}" stroke="#5f8573" stroke-width="1.2" fill="none"/>
+      <circle cx="${x}" cy="${y - h}" r="4" fill="${c}"/>
+      <circle cx="${x}" cy="${y - h}" r="1.2" fill="#f7c66b"/>
+    </g>`;
+  }
+  // Larger flower for the garden grid: petals around a centre, on a curved stem
+  function bigFlower(i) {
+    const h = 24 + (i * 5) % 8, cx = 22, cy = 50 - h;
+    const c = FLOWER_COLORS[i % FLOWER_COLORS.length];
+    const petals = Array.from({ length: 6 }, (_, k) => {
+      const a = k * Math.PI / 3 + (i % 3) * .3;
+      return `<circle cx="${(cx + Math.cos(a) * 5).toFixed(1)}" cy="${(cy + Math.sin(a) * 5).toFixed(1)}" r="4.2" fill="${c}" stroke="rgba(120,100,150,.15)"/>`;
+    }).join("");
+    return `<path d="M${cx},50 q${i % 2 ? 4 : -4},${-h / 2} 0,${-h}" stroke="#6f9a85" stroke-width="2.2" fill="none"/>
+      <path d="M${cx},${50 - h / 3} q${i % 2 ? -7 : 7},-2 ${i % 2 ? -8 : 8},-8 q${i % 2 ? 5 : -5},1 ${i % 2 ? 8 : -8},8" fill="#a8c9b4"/>
+      ${petals}<circle cx="${cx}" cy="${cy}" r="3.4" fill="#f7c66b"/>`;
+  }
+
+  function renderSky() {
+    const d = day();
+    const n = d.log.filter(e => e.type === "step" || e.type === "glimmer").length;
+    const p = 1 - Math.pow(0.8, n); // always rises, never "falls behind"
+    $("#stopTop").setAttribute("stop-color", ramp("#2e335c", "#6d78b6", "#8fc0e6", p));
+    $("#stopMid").setAttribute("stop-color", ramp("#7a6fa6", "#c49ac0", "#cfe2f0", p));
+    $("#stopBot").setAttribute("stop-color", ramp("#d9a6b0", "#f7c3a6", "#ffe6c2", p));
+    $("#hillBack").setAttribute("fill", ramp("#8e83ad", "#b6a6cf", "#c3cfe3", p));
+    $("#hillMid").setAttribute("fill", ramp("#6f8a8f", "#93ad9f", "#a9cbb3", p));
+    $("#hillFront").setAttribute("fill", ramp("#5f7d73", "#7fa48c", "#94bf9d", p));
+    $("#sunG").style.transform = `translateY(${(200 - p * 140).toFixed(1)}px)`;
+    $("#stars").style.opacity = Math.max(0, 1 - p * 2.4).toFixed(2);
+
+    const days = activeDays().slice(-40);
+    $("#flowers").innerHTML = days.map((k, i) => {
+      const x = 12 + ((i * 97.3 + 23) % 376);
+      const y = hillFns.front(x) + 4 + ((i * 13) % 7);
+      return flowerSvg(x, y, i, "flower");
+    }).join("");
+  }
+
+  function renderGreeting() {
+    const h = new Date().getHours();
+    const part = h < 4 ? "Hey, night owl" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Hey, night owl";
+    $("#greetTitle").textContent = state.name ? `${part}, ${state.name}` : part;
+    $("#greetSub").textContent = SUBLINES[hashStr(todayKey()) % SUBLINES.length];
+  }
+
+  /* =========================================================
+     Views
+     ========================================================= */
+  function battery(level) {
+    let bars = "";
+    for (let i = 0; i < 3; i++) bars += `<rect x="${5 + i * 10}" y="5" width="8" height="12" rx="2" fill="${i < level ? "#8c7ab8" : "#e4dcf1"}"/>`;
+    return `<svg viewBox="0 0 40 22"><rect x="1" y="1" width="35" height="20" rx="5" fill="none" stroke="#b6a8d6" stroke-width="2"/><rect x="36" y="7" width="3" height="8" rx="1" fill="#b6a8d6"/>${bars}</svg>`;
+  }
+
+  function pickTaskFor(energy, excludeId) {
+    const e = energy || 2;
+    let pool = allTasks().filter(t => t.energy <= e && !doneToday(t.id) && t.id !== "tonight" && t.id !== excludeId);
+    if (!pool.length) pool = allTasks().filter(t => !doneToday(t.id) && t.id !== excludeId);
+    return pool.length ? pick(pool) : null;
+  }
+
+  function nextTask() {
+    const h = new Date().getHours();
+    const tonight = findTask("tonight");
+    const bed = findTask("bed");
+    if ((h >= 20 || h < 4) && allTasks().includes(tonight) && !doneToday("tonight") && !ui.suggestion) return tonight;
+    if (h >= 4 && h < 16 && allTasks().includes(bed) && !doneToday("bed") && !ui.suggestion) return bed;
+    let t = ui.suggestion && findTask(ui.suggestion);
+    if (!t || doneToday(t.id) || !allTasks().includes(t)) {
+      t = pickTaskFor(day().energy);
+      ui.suggestion = t ? t.id : null;
+    }
+    return t;
+  }
+
+  function viewToday() {
+    const d = day();
+    let h = "";
+
+    if (!d.energy) {
+      h += `<section class="card">
+        <h2>How's your energy right now?</h2>
+        <p class="muted small">No wrong answers. It just helps pick the right size of step.</p>
+        <div class="energy">
+          ${ENERGY.map((e, i) => `<button data-act="energy" data-v="${i + 1}">${battery(i + 1)}<span>${e.label}</span></button>`).join("")}
+        </div>
+      </section>`;
+    } else {
+      h += `<section class="card tint-lav">
+        <p>${ENERGY[d.energy - 1].msg}</p>
+        <button class="link small" data-act="energy-reset">Energy: ${ENERGY[d.energy - 1].label} · change</button>
+      </section>`;
+    }
+
+    const t = nextTask();
+    if (t) {
+      h += `<section class="card">
+        <p class="eyebrow">Your next tiny step</p>
+        <div class="next-title"><span class="ico">${t.icon}</span><h2>${esc(t.name)}</h2></div>
+        <p class="muted small">It starts with: “${esc(t.steps[0])}”</p>
+        <div class="row">
+          <button class="btn btn-primary" data-act="start" data-id="${esc(t.id)}">Start</button>
+          <button class="btn btn-ghost" data-act="reroll" data-id="${esc(t.id)}">Something else</button>
+        </div>
+      </section>`;
+    } else {
+      h += `<section class="card tint-sage">
+        <h2>You've done so much today.</h2>
+        <p class="muted">Nothing else is asking for you right now. Resting is productive too.</p>
+      </section>`;
+    }
+
+    h += `<div class="quick">
+      <button data-act="pick">🎲<span>Pick for me</span></button>
+      <button data-act="tab" data-tab="glimmers">✨<span>A glimmer</span></button>
+      <button data-act="heavy">🌧️<span>Heavy day</span></button>
+    </div>`;
+
+    h += todaySoFar();
+    return h;
+  }
+
+  function todaySoFar() {
+    const log = day().log;
+    const steps = log.filter(e => e.type === "step").length;
+    const items = log.filter(e => e.type === "task" || e.type === "glimmer").slice().reverse();
+    if (!log.length) {
+      return `<section class="card"><h2>Today so far</h2>
+        <p class="muted">Nothing yet — and that's okay. Opening this was a step. Every step you take will make the sky a little brighter.</p></section>`;
+    }
+    return `<section class="card"><h2>Today so far</h2>
+      <p class="muted small">${plural(steps, "tiny step")} taken. Every single one counted.</p>
+      ${items.length ? `<ul class="log">${items.map(e => `<li><span class="dot ${e.type === "glimmer" ? "g" : ""}">${e.type === "glimmer" ? "✦" : "✓"}</span><span>${esc(e.text)}</span></li>`).join("")}</ul>` : ""}
+    </section>`;
+  }
+
+  function viewTasks() {
+    const groups = [
+      [1, "Gentle — for empty days"],
+      [2, "A little energy"],
+      [3, "When there's some fuel"],
+    ];
+    const tasks = allTasks();
+    let h = `<section class="card tint-lav">
+      <p class="small" style="margin:0">Tap anything — you'll only ever see <b>one tiny step at a time</b>. You can skip steps or stop whenever you like.</p>
+    </section>
+    <div class="row" style="justify-content:space-between;margin:0 4px">
+      <button class="btn btn-soft" data-act="pick">🎲 Pick for me</button>
+      <button class="link small" data-act="toggle-edit">${ui.editing ? "Done editing" : "Edit list"}</button>
+    </div>`;
+
+    for (const [lvl, label] of groups) {
+      const list = tasks.filter(t => t.energy === lvl);
+      if (!list.length) continue;
+      h += `<h3>${label}</h3>`;
+      h += list.map(t => {
+        const custom = state.custom.some(c => c.id === t.id);
+        const right = ui.editing
+          ? `<button class="edit-btn" data-act="${custom ? "delete-task" : "hide-task"}" data-id="${esc(t.id)}">${custom ? "Delete" : "Hide"}</button>`
+          : doneToday(t.id) ? `<span class="check" aria-label="Done today">✓</span>` : "";
+        const tag = ui.editing ? "div" : "button";
+        const act = ui.editing ? "" : `data-act="start" data-id="${esc(t.id)}"`;
+        return `<${tag} class="task" ${act}><span class="ico">${t.icon}</span><span class="meta"><span class="name">${esc(t.name)}</span><span class="sub">${plural(t.steps.length, "tiny step")}</span></span>${right}</${tag}>`;
+      }).join("");
+    }
+
+    if (ui.editing && state.hidden.length) {
+      h += `<h3>Hidden</h3>` + state.hidden.map(id => {
+        const t = findTask(id); if (!t) return "";
+        return `<div class="task"><span class="ico">${t.icon}</span><span class="meta"><span class="name">${esc(t.name)}</span></span><button class="edit-btn" data-act="unhide-task" data-id="${esc(id)}">Bring back</button></div>`;
+      }).join("");
+    }
+
+    h += `<section class="card mt">
+      <details>
+        <summary>Add your own task</summary>
+        <form class="add" data-form="add-task">
+          <label for="tName">What is it?</label>
+          <input id="tName" name="name" required maxlength="60" placeholder="e.g. Feed the cat">
+          <label for="tEnergy">How much energy does it take?</label>
+          <select id="tEnergy" name="energy">
+            <option value="1">Very little</option>
+            <option value="2" selected>A little</option>
+            <option value="3">Some</option>
+          </select>
+          <label for="tSteps">Break it into tiny steps (one per line)</label>
+          <textarea id="tSteps" name="steps" placeholder="Get the cat food out&#10;Fill the bowl&#10;Give the cat a pat"></textarea>
+          <p class="muted small" style="margin-top:6px">Tip: make each step so small it feels almost silly. That's the trick.</p>
+          <button class="btn btn-primary btn-block" type="submit">Add task</button>
+        </form>
+      </details>
+    </section>`;
+    return h;
+  }
+
+  function pickGlimmer(exclude) {
+    const pool = GLIMMERS.filter(g => g !== exclude);
+    const weights = pool.map(g => {
+      const r = state.ratings[g];
+      return r === undefined ? 1.5 : r === 2 ? 3 : r === 1 ? 2 : .5;
+    });
+    let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool.length; i++) { roll -= weights[i]; if (roll <= 0) return pool[i]; }
+    return pool[0];
+  }
+
+  function viewGlimmers() {
+    const d = day();
+    if (!d.glimmer) { d.glimmer = pickGlimmer(); save(); }
+    let card;
+    if (ui.glimmerStage === "idea") {
+      card = `<p class="eyebrow">A small thing to try</p>
+        <p class="glimmer-text">${esc(d.glimmer)}</p>
+        <div class="row">
+          <button class="btn btn-peach" data-act="glimmer-tried">I tried it</button>
+          <button class="btn btn-ghost" data-act="glimmer-another">Another idea</button>
+        </div>`;
+    } else if (ui.glimmerStage === "rate") {
+      card = `<p class="eyebrow">Thanks for trying</p>
+        <h2>How was it?</h2>
+        <p class="muted small">Be honest — there's no wrong answer, and you're not being graded.</p>
+        <div class="rate">
+          <button data-act="glimmer-rate" data-v="0">😶 Nothing much</button>
+          <button data-act="glimmer-rate" data-v="1">🙂 A tiny bit nice</button>
+          <button data-act="glimmer-rate" data-v="2">😊 Actually nice</button>
+        </div>`;
+    } else {
+      const r = ui.lastRating;
+      const msg = r === 0
+        ? "That's useful to know, and you still did it. When everything feels flat, enjoyment often comes back slowly — after doing things, not before."
+        : r === 1
+          ? "A tiny bit nice is a real thing. It's in your jar now. Those little sparks are how it starts."
+          : "That's lovely. It's in your jar — so you can come back to it on a harder day.";
+      card = `<p class="eyebrow">Noted</p><p>${msg}</p>
+        <button class="btn btn-soft" data-act="glimmer-another">Show me another</button>`;
+    }
+
+    const jar = state.jar.slice().reverse();
+    return `<section class="card tint-peach">${card}</section>
+
+      <section class="card">
+        <h2>Your glimmer jar</h2>
+        <p class="muted small">Things that felt even a little bit nice. A map back to what you enjoy.</p>
+        ${jar.length
+          ? `<div class="jar">${jar.slice(0, 40).map(j => `<span>${esc(j.text)}</span>`).join("")}</div>`
+          : `<p class="muted small" style="margin:0">Empty for now. It'll fill up slowly — even “a tiny bit nice” goes in here.</p>`}
+      </section>
+
+      <section class="card">
+        <h2>Noticed something nice?</h2>
+        <p class="muted small">A good cup of tea, a dog in the street, a song on the radio. Anything.</p>
+        <form class="row" data-form="notice">
+          <input class="field" name="text" required maxlength="100" placeholder="Something that felt okay…" style="flex:1;min-width:0">
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+      </section>
+
+      <section class="card tint-lav">
+        <p class="small" style="margin:0"><b>Why glimmers?</b> When you're low, it's normal to feel like nothing is fun. Waiting to feel motivated doesn't really work — but doing tiny things and noticing what's <i>slightly</i> nice helps good feelings come back, bit by bit.</p>
+      </section>`;
+  }
+
+  function viewGarden() {
+    const days = activeDays();
+    const fmt = k => { const [y, m, dd] = k.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+    const grid = days.length
+      ? `<div class="garden-grid">${days.map((k, i) => `<div><svg viewBox="0 0 44 54"><ellipse cx="22" cy="50" rx="14" ry="3" fill="#e3ecdf"/>${bigFlower(i)}</svg>${fmt(k)}</div>`).join("")}</div>`
+      : `<p class="muted small" style="margin-top:10px">Your first flower grows the first time you take any tiny step — or try a glimmer.</p>`;
+
+    return `<section class="card">
+        <h2>Your garden</h2>
+        <p class="muted small">Every day you do even one tiny thing, a flower grows — here and on the hill up top. Missed days aren't failures. Gardens rest too.</p>
+        <div class="row" style="gap:12px;margin-top:6px"><span class="big-num">${days.length}</span><span class="muted">${days.length === 1 ? "day" : "days"} of showing up<br>for yourself</span></div>
+        ${grid}
+      </section>
+
+      ${todaySoFar()}
+
+      <section class="card">
+        <h2>Settings</h2>
+        <label class="small" for="nameIn" style="font-weight:700;display:block;margin-bottom:6px">Your name (optional, for the greeting)</label>
+        <input id="nameIn" class="field" maxlength="30" value="${esc(state.name)}" placeholder="Your name" data-input="name">
+        <p class="muted small mt">Everything stays on this device. Nothing is sent anywhere.</p>
+        <button class="link small" data-act="reset-all">Clear all my data</button>
+      </section>`;
+  }
+
+  function render() {
+    renderGreeting();
+    renderSky();
+    const v = $("#view");
+    v.innerHTML = ui.tab === "tasks" ? viewTasks() : ui.tab === "glimmers" ? viewGlimmers() : ui.tab === "garden" ? viewGarden() : viewToday();
+    document.querySelectorAll("nav.tabs button").forEach(b => {
+      if (b.dataset.tab === ui.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+
+  /* =========================================================
+     Focus mode (one step at a time)
+     ========================================================= */
+  function startFlow(id) {
+    const t = findTask(id);
+    if (!t) return;
+    flow = { task: t, i: 0, done: 0, finished: false, cheer: "", timerEnd: null, timerDone: false };
+    document.body.style.overflow = "hidden";
+    renderFlow();
+  }
+
+  function closeFlow() {
+    flow = null;
+    clearInterval(timerTick);
+    document.body.style.overflow = "";
+    $("#focus").hidden = true;
+    render();
+  }
+
+  function fmtTime(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function timerHtml() {
+    if (flow.timerDone) return `<div class="timer-msg">Five minutes! You can stop here — or keep going, only if it feels okay.</div>`;
+    if (flow.timerEnd) return `<div class="clock" id="clock">${fmtTime(flow.timerEnd - Date.now())}</div><p class="muted small" style="margin:0">Just this long. Then you're free.</p>`;
+    return `<button class="btn btn-soft" data-act="timer">⏳ Try it for 5 minutes</button>`;
+  }
+
+  function renderFlow() {
+    const el = $("#focus");
+    el.hidden = false;
+    const t = flow.task;
+
+    if (flow.finished) {
+      const did = flow.done > 0;
+      el.innerHTML = `<div class="focus-inner"><div class="celebrate">
+        <svg class="sunburst" viewBox="0 0 150 150" aria-hidden="true">
+          <g class="rays" stroke="#f7c98d" stroke-width="4" stroke-linecap="round">
+            ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${75 + Math.cos(a) * 46}" y1="${75 + Math.sin(a) * 46}" x2="${75 + Math.cos(a) * 62}" y2="${75 + Math.sin(a) * 62}"/>`; }).join("")}
+          </g>
+          <circle cx="75" cy="75" r="34" fill="#ffd89e"/>
+          <path d="M62 80 q13 12 26 0" stroke="#b9805a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="64" cy="70" r="3" fill="#b9805a"/><circle cx="86" cy="70" r="3" fill="#b9805a"/>
+        </svg>
+        <h2>${did ? pick(DONE_CHEERS) : "That's okay."}</h2>
+        <p class="muted">${did ? `${t.icon} ${esc(t.name)} — ${plural(flow.done, "tiny step")}. The sky got a little brighter.` : "Just looking at it was a start. Maybe later — or maybe not today. Both are fine."}</p>
+        <button class="btn btn-primary big" data-act="flow-close">Back to today</button>
+        <button class="btn btn-ghost" data-act="flow-glimmer">Do something nice for myself ✨</button>
+      </div></div>`;
+      return;
+    }
+
+    const step = t.steps[flow.i];
+    el.innerHTML = `<div class="focus-inner">
+      <div class="focus-top">
+        <button class="icon-btn" data-act="stop" aria-label="Stop for now">✕</button>
+        <span class="title">${t.icon} ${esc(t.name)}</span>
+        <span class="count">${flow.i + 1}/${t.steps.length}</span>
+      </div>
+      <div class="dots" aria-hidden="true">${t.steps.map((_, j) => `<i class="${j < flow.i ? "on" : ""} ${j === flow.i ? "cur" : ""}"></i>`).join("")}</div>
+      <div class="focus-body">
+        <p class="affirm" key="${flow.i}">${esc(flow.cheer)}</p>
+        <p class="eyebrow">Just this one thing</p>
+        <p class="step-text">${esc(step)}</p>
+      </div>
+      <div class="timer">${timerHtml()}</div>
+      <div class="focus-actions">
+        <button class="btn btn-primary btn-block big" data-act="step-done">Done</button>
+        <div class="row">
+          <button class="btn btn-ghost" data-act="step-skip">Skip this one</button>
+          <button class="btn btn-ghost" data-act="stop">Stop for now</button>
+        </div>
+      </div>
+    </div>`;
+    const doneBtn = el.querySelector('[data-act="step-done"]');
+    if (doneBtn) doneBtn.focus({ preventScroll: true });
+  }
+
+  function advance(didIt) {
+    const t = flow.task;
+    if (didIt) {
+      flow.done++;
+      addLog("step", t.steps[flow.i], t.id);
+      flow.cheer = pick(STEP_CHEERS);
+    } else {
+      flow.cheer = "Skipped — that's allowed.";
+    }
+    flow.i++;
+    if (flow.i >= t.steps.length) {
+      flow.finished = true;
+      clearInterval(timerTick);
+      if (flow.done > 0) addLog("task", `${t.icon} ${t.name}`, t.id);
+      if (ui.suggestion === t.id) ui.suggestion = null;
+    }
+    renderSky();
+    renderFlow();
+  }
+
+  function startTimer() {
+    flow.timerEnd = Date.now() + 5 * 60 * 1000;
+    flow.timerDone = false;
+    clearInterval(timerTick);
+    timerTick = setInterval(() => {
+      if (!flow || !flow.timerEnd) { clearInterval(timerTick); return; }
+      const left = flow.timerEnd - Date.now();
+      const c = $("#clock");
+      if (c) c.textContent = fmtTime(left);
+      if (left <= 0) {
+        clearInterval(timerTick);
+        flow.timerEnd = null;
+        flow.timerDone = true;
+        if (navigator.vibrate) navigator.vibrate([200, 120, 200]);
+        if (!flow.finished) renderFlow();
+      }
+    }, 500);
+    renderFlow();
+  }
+
+  /* =========================================================
+     Modal
+     ========================================================= */
+  function openModal(html) {
+    const m = $("#modal");
+    m.innerHTML = `<div class="modal">${html}</div>`;
+    m.hidden = false;
+  }
+  function closeModal() { $("#modal").hidden = true; }
+
+  function heavyDay() {
+    openModal(`
+      <h2>Heavy day? That's okay.</h2>
+      <p>Some days the bravest thing is just getting through. Here's a much smaller version of today:</p>
+      <ul>
+        <li>A few sips of water</li>
+        <li>Anything at all to eat</li>
+        <li>Meds, if you have them</li>
+        <li>Rest, without guilt</li>
+      </ul>
+      <p><b>That's a full day.</b> Really.</p>
+      <button class="btn btn-primary btn-block" data-act="start-heavy">Start the gentle version</button>
+      <button class="btn btn-ghost btn-block" data-act="modal-close">Close</button>
+      <div class="help">
+        If things feel really dark, or you're having thoughts of hurting yourself, please reach out to someone — you deserve support, not just a to-do list.
+        If you're in danger right now, call your local emergency number.
+        <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> lists free, confidential helplines in your country.
+        Talking to a friend you trust counts too.
+      </div>`);
+  }
+
+  /* =========================================================
+     Events
+     ========================================================= */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) {
+      if (e.target.id === "modal") closeModal();
+      return;
+    }
+    const act = b.dataset.act;
+    const d = day();
+    switch (act) {
+      case "tab":
+        ui.tab = b.dataset.tab;
+        if (ui.tab !== "tasks") ui.editing = false;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        break;
+      case "energy":
+        d.energy = Number(b.dataset.v); ui.suggestion = null; save(); render(); break;
+      case "energy-reset":
+        d.energy = null; save(); render(); break;
+      case "start":
+        startFlow(b.dataset.id); break;
+      case "reroll": {
+        const t = pickTaskFor(d.energy, b.dataset.id);
+        ui.suggestion = t ? t.id : null;
+        if (!t) toast("That's everything for now. You've done a lot.");
+        render();
+        break;
+      }
+      case "pick": {
+        const t = pickTaskFor(d.energy);
+        if (t) { toast(`How about: ${t.name}`); startFlow(t.id); }
+        else toast("Everything's done for today. Rest is allowed.");
+        break;
+      }
+      case "heavy": heavyDay(); break;
+      case "start-heavy": closeModal(); startFlow("heavy"); break;
+      case "modal-close": closeModal(); break;
+
+      case "step-done": advance(true); break;
+      case "step-skip": advance(false); break;
+      case "timer": startTimer(); break;
+      case "stop": {
+        const n = flow ? flow.done : 0;
+        closeFlow();
+        toast(n ? `Stopping is allowed. You did ${plural(n, "step")} — that's real.` : "That's okay. Maybe later — or maybe not today.");
+        break;
+      }
+      case "flow-close": closeFlow(); break;
+      case "flow-glimmer": ui.tab = "glimmers"; ui.glimmerStage = "idea"; closeFlow(); window.scrollTo(0, 0); break;
+
+      case "glimmer-tried": ui.glimmerStage = "rate"; render(); break;
+      case "glimmer-another":
+        d.glimmer = pickGlimmer(d.glimmer); ui.glimmerStage = "idea"; save(); render(); break;
+      case "glimmer-rate": {
+        const r = Number(b.dataset.v);
+        state.ratings[d.glimmer] = r;
+        ui.lastRating = r;
+        addLog("glimmer", d.glimmer, null);
+        if (r > 0 && !state.jar.some(j => j.text === d.glimmer)) state.jar.push({ text: d.glimmer, date: todayKey() });
+        save();
+        ui.glimmerStage = "done";
+        render();
+        break;
+      }
+
+      case "toggle-edit": ui.editing = !ui.editing; render(); break;
+      case "hide-task":
+        if (!state.hidden.includes(b.dataset.id)) state.hidden.push(b.dataset.id);
+        save(); render(); break;
+      case "unhide-task":
+        state.hidden = state.hidden.filter(x => x !== b.dataset.id); save(); render(); break;
+      case "delete-task":
+        if (confirm("Delete this task?")) { state.custom = state.custom.filter(t => t.id !== b.dataset.id); save(); render(); }
+        break;
+      case "reset-all":
+        if (confirm("This clears your garden, glimmer jar, and tasks on this device. Are you sure?")) {
+          state = blank(); save(); ui.tab = "today"; render(); toast("Fresh start.");
+        }
+        break;
+    }
+  });
+
+  document.addEventListener("submit", e => {
+    const f = e.target.closest("[data-form]");
+    if (!f) return;
+    e.preventDefault();
+    const data = new FormData(f);
+    if (f.dataset.form === "add-task") {
+      const name = String(data.get("name") || "").trim();
+      if (!name) return;
+      let steps = String(data.get("steps") || "").split("\n").map(s => s.trim()).filter(Boolean);
+      if (!steps.length) steps = ["Get ready to start — just gather what you need.", "Do it for one or two minutes.", "Keep going only if it feels okay. Stopping is fine."];
+      state.custom.push({ id: "c" + Date.now().toString(36), name, icon: "🌱", energy: Number(data.get("energy")) || 2, steps });
+      save(); render(); toast("Added. Nice planning.");
+    } else if (f.dataset.form === "notice") {
+      const text = String(data.get("text") || "").trim();
+      if (!text) return;
+      state.jar.push({ text, date: todayKey() });
+      addLog("glimmer", text, null);
+      save(); render(); toast("Into the jar it goes ✨");
+    }
+  });
+
+  document.addEventListener("input", e => {
+    if (e.target.dataset.input === "name") {
+      state.name = e.target.value.trim();
+      save(); renderGreeting();
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("#modal").hidden) closeModal();
+    else if (flow) closeFlow();
+  });
+
+  // Refresh when coming back to the app (e.g. a new day started)
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !flow) render(); });
+
+  buildSky();
+  render();
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

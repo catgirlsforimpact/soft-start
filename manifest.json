@@ -1,0 +1,13 @@
+{
+  "name": "Soft Start",
+  "short_name": "Soft Start",
+  "description": "A gentle companion for getting up and getting through the day, one tiny step at a time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f2",
+  "theme_color": "#9a88b8",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
